@@ -24,20 +24,46 @@ footer{background:#f7f6ff;border-top:1px solid #fff}footer .wrap{display:flex;ju
 .story-stage .hero-content { padding-block:clamp(24px,7vh,80px); }
 .story-stage .eyebrow { font:800 .75rem/1.4 Manrope,system-ui,sans-serif; text-transform:uppercase; letter-spacing:.12em; }
 .chapters article + article { margin-top:22px; }
-.word-field,.chapter-nav { display:none; }
+.story-particles, .story-headline, .story-guide { display:none; }
 #home.story-active { height:calc(340svh - var(--header-size)); }
 .story-active .story-stage { position:sticky; top:var(--header-size); height:calc(100svh - var(--header-size)); }
-.story-active .word-field { display:block; width:min(56vw,680px); height:auto; }
+.story-active .story-particles {
+  display:block;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:-1;
+}
+.story-active .story-headline {
+  display:flex;
+  align-items:center;
+  width:min(58vw,740px);
+  aspect-ratio:720 / 164;
+  container-type:inline-size;
+}
+.opening-title {
+  color:var(--ink);
+  font:700 9.7cqw/.94 var(--heading);
+  letter-spacing:-.065em;
+}
+.story-active .story-guide { display:flex; align-items:center; gap:14px; margin-top:22px; }
+.story-guide > span { color:#413954; font-size:.8rem; font-weight:700; }
+.story-active .hero-content { animation:none; }
 .story-active .chapters h2 { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
-.story-active .chapters article { margin:0; }
+.story-active .chapters { display:grid; }
+.story-active .chapters article { grid-area:1/1; margin:0; }
+.story-active .chapters article[aria-hidden="true"] { visibility:hidden; }
 .story-active .intro { min-height:4.7em; max-width:385px; }
-.story-active .chapter-nav { display:flex; margin-top:28px; gap:5px; }
+.story-active .chapter-nav { display:flex; gap:5px; }
 .chapter-nav button { width:44px; height:32px; padding:0 2px; border:0; background:none; }
 .chapter-nav button::after { display:block; content:""; height:4px; border-radius:3px; background:#8884a5; }
 .chapter-nav button[aria-current=true]::after { background:var(--accent); }
 @media(max-width:620px) {
   .story-stage { align-items:flex-start; }
   .story-stage .hero-content { padding-top:clamp(20px,7svh,70px); }
-  .story-active .word-field { width:min(100%,500px); }
+  .story-active .story-headline { width:100%; max-width:500px; }
+  .opening-title { font-size:10.9cqw; }
   .story-active .intro { margin-top:10px; }
 }

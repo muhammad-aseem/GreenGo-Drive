@@ -21,17 +21,23 @@
 <main>
 <section class="hero" id="home" aria-labelledby="hero-title">
   <div class="story-stage">
-    <div class="hero-photo"></div><div class="particles" aria-hidden="true"></div>
+    <div class="hero-photo"></div>
+    <canvas class="story-particles" aria-hidden="true"></canvas>
     <div class="hero-content wrap">
       <h1 id="hero-title" class="eyebrow"><i></i> GreenGo Drive · Car rentals</h1>
-      <canvas class="word-field" width="640" height="144" aria-hidden="true"></canvas>
+      <div class="story-headline">
+        <p class="opening-title">Take the<br><em>scenic route.</em></p>
+      </div>
       <div class="chapters">
         <article><h2>Wander.</h2><p class="intro">Take the long way this weekend. Picture the road first, then choose a car that suits the miles ahead.</p></article>
         <article><h2>Cruise.</h2><p class="intro">A quiet electric sedan for the city, or room for everyone on a longer trip. Explore the fleet with your plans in mind.</p></article>
         <article><h2>Arrive.</h2><p class="intro">Have a car in mind? Share your dates and pickup plans so you can confirm the details before you book.</p></article>
       </div>
       <div class="actions"><a class="button primary" href="#fleet">Explore the fleet <span class="arrow" aria-hidden="true"></span></a><a class="button glass" href="#contact">Book a call</a></div>
-      <nav class="chapter-nav" aria-label="Scroll through the introduction"></nav>
+      <div class="story-guide">
+        <nav class="chapter-nav" aria-label="Scroll through the introduction"></nav>
+        <span aria-hidden="true">Scroll to explore</span>
+      </div>
     </div>
   </div>
 </section>

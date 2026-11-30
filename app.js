@@ -158,6 +158,7 @@ document.querySelector('#whatsapp').addEventListener('click', () => {
 const sections = [...document.querySelectorAll('main section')];
 sections.forEach((section, sectionIndex) => {
   const particles = section.querySelector('.particles');
+  if (!particles) return;
   for (let index = 0; index < 26; index += 1) {
     const particle = document.createElement('span');
     particle.className = 'particle';

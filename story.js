@@ -2,7 +2,7 @@
 const maskWidth = 720;
 const maskHeight = 164;
 const turn = Math.PI * 2;
-const palette = ['#382173', '#563399', '#764ac1', '#6539aa', '#8571bb'];
+const palette = ['#42236c', '#5d387d', '#754d94', '#986031', '#7f4b2f'];
 const chaptersTimeline = [
   { enter: 0, hold: 0.13, leave: 0.33 },
   { enter: 0.33, hold: 0.48, leave: 0.65 },
@@ -69,23 +69,24 @@ function makeParticles(shapes) {
   }
 
   for (let index = 0; index < count; index++) {
-    const angle = random() * turn;
+    const radius = 0.08 + Math.sqrt(random()) * 0.98;
     const band = random() - 0.5;
-    const radius = 0.84 + band * 0.23 + random() * 0.06;
+    const angle = index % 3 * turn / 3 + radius * 4.4 + band * (0.18 + 0.4 * radius);
     const twist = 2 * angle + band;
     const jitterX = random() - 0.5;
     const jitterY = random() - 0.5;
     const particle = {
       ringX: Math.cos(angle) * radius,
       ringY: Math.sin(angle) * radius,
-      depth: Math.sin(twist) * 0.44 + band * 0.25,
+      depth: Math.sin(twist) * 0.19 * radius + band * 0.15,
       radius: 1.23 + random() * 0.75,
       targets: shapes.map(shape => {
         const point = shape[Math.floor(index * shape.length / count)];
         return { x: point.x + jitterX, y: point.y + jitterY };
       }),
     };
-    groups[Math.floor(random() * groups.length)].push(particle);
+    const tone = radius < 0.57 ? 3 + index % 2 : index % 3;
+    groups[tone].push(particle);
   }
   return groups;
 }
@@ -158,7 +159,7 @@ export function startStory() {
     ctx.clearRect(0, 0, width, height);
     if (progress === 0) return;
 
-    // At the midpoint the points occupy a single folded ribbon. Both the twist
+    // At the midpoint the points occupy a tilted, three-arm spiral. Both the twist
     // and the blend depend only on scroll position, including on the way back.
     const cloud = next === 0 ? 1 - mix : Math.sin(Math.PI * mix);
     // A loose ribbon keeps drifting if the visitor pauses mid-transition.

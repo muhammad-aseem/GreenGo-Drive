@@ -1,5 +1,7 @@
 import { fleet, sampleFleet, whatsappNumber } from './config.js';
 
+import { startStory } from "./story.js";
+startStory();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const carousel = document.querySelector('.carousel');
 const cards = carousel.querySelector('.cards');

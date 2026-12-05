@@ -1,10 +1,9 @@
-import { createPointLayer } from './particle-layer.js';
+import { createPointLayer, particleColors } from './particle-layer.js';
 
 // Coordinates in the chapter masks are independent of the device's pixel density.
 const maskWidth = 720;
 const maskHeight = 164;
 const turn = Math.PI * 2;
-const palette = ['#42236c', '#5d387d', '#754d94', '#986031', '#7f4b2f'];
 const chaptersTimeline = [
   { enter: 0, hold: 0.13, leave: 0.33 },
   { enter: 0.33, hold: 0.48, leave: 0.65 },
@@ -63,7 +62,7 @@ function sampleChapter(mask, word, symbol, spacing) {
 
 function makeParticles(shapes) {
   const count = Math.max(...shapes.map(shape => shape.length));
-  const groups = palette.map(() => []);
+  const groups = particleColors.map(() => []);
   let seed = 4371;
   function random() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;

@@ -9,7 +9,7 @@ function galaxyTexture() {
   for (let i = 0; i < 880; i++) {
     const radius = Math.pow(rand(), .73);
     const angle = i % 3 * Math.PI * 2 / 3 + radius * 5.4 + (rand() - .5) * (.25 + radius * .55);
-    ctx.fillStyle = radius < .48 ? '#bb834d' : '#a088be';
+    ctx.fillStyle = radius < .48 ? '#b4c796' : '#ad96ca';
     ctx.globalAlpha = .35 + rand() * .55;
     ctx.beginPath();
     ctx.arc(460 + Math.cos(angle) * radius * 449, 460 + Math.sin(angle) * radius * 449, .5 + rand() * 1.25, 0, Math.PI * 2);
@@ -109,7 +109,7 @@ export function startGalaxy(motion) {
     if(!ctx) return;
     ctx.scale(density,density);
     el.append(canvas); el.classList.add('forming-title');
-    active.set(el,{ctx,canvas,...sample,start:performance.now(),width,height,color:el.closest('.fleet,.rental-details')?'#ffead8':'#765086'});
+    active.set(el,{ctx,canvas,...sample,start:performance.now(),width,height,color:getComputedStyle(el).getPropertyValue('--accent').trim() || '#ccb9e9'});
     if (!frame) frame=requestAnimationFrame(animate);
   }
   titles.forEach(el=>el.classList.add('dust-title'));

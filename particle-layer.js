@@ -1,5 +1,5 @@
 // One drawing routine for the optional worker and the ordinary canvas fallback.
-const colors=['#42236c','#5d387d','#754d94','#986031','#7f4b2f'];
+export const particleColors=['#c0a4dc','#d2bce9','#a78dc8','#c5d8a5','#abca8b'];
 function resizeCanvas(canvas,ctx,layout) {
   canvas.width=Math.max(1,Math.round(layout.width*layout.density));
   canvas.height=Math.max(1,Math.round(layout.height*layout.density));
@@ -12,7 +12,7 @@ export function paintPoints(ctx,layout,groups,frame) {
   if(!alpha)return;
   ctx.globalAlpha=alpha;
   for(let g=0;g<groups.length;g++){
-    ctx.fillStyle=colors[g];
+    ctx.fillStyle=particleColors[g];
     const p=groups[g],oldWord=4+from*2,newWord=4+next*2;
     for(let i=0;i<p.length;i+=10){
       const a=p[i+oldWord],b=p[i+oldWord+1];

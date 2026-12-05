@@ -1,3 +1,5 @@
+import {createPaymentReels, startArrivalSlider} from './collection-motion.js';
+
 const cars = [
   {id:'revuelto',make:'Lamborghini',model:'Revuelto',low:670000,high:780000,range:'$670,000 – $780,000+',engine:'6.5-litre V12 hybrid',description:'A naturally aspirated V12 sits behind the cabin. Three electric motors complete the hybrid powertrain.',detail:'Estimated configured builds run from $710,000 to $780,000.',source:'https://www.lamborghini.com/en-en/models/revuelto-models/revuelto'},
   {id:'f80',make:'Ferrari',model:'F80',low:3735000,high:3900000,range:'$3,735,000 – $3,900,000',engine:'3.0-litre twin-turbo V6 hybrid',description:'A wide, 120-degree V6 leaves room for the turbos between its banks. The asymmetric cockpit gives the driver the central role.',detail:'799-car series · €3.6M in Europe. Estimated secondary-market pricing is $5.5M–$7M.',source:'https://www.ferrari.com/en-EN/auto/f80'},
@@ -23,14 +25,14 @@ export function startCollection(motion, enquire) {
   const windowEl=$('.arrival-window'), rail=$('.arrival-rail'), parts=$('#engine-part');
   const engineOptions=$('.engine-options'), run=$('#run-engine'), state=$('.studio-state');
   let current=cars[0], plan=plans[0], mode='exterior', viewer, importPending=false, engineRunning=false;
-  let slideIndex=-1;
+  const showMonthly = createPaymentReels($('#monthly-payment'), motion, money);
   function renderPlan() {
     const price=current[basis.value];
     const balanceCents=price*60;
     const regular=Math.floor(balanceCents/plan.months);
     const last=balanceCents-regular*(plan.months-1);
     $('#plan-caption').textContent=fullName(current)+' · '+plan.name;
-    $('#monthly-payment').replaceChildren(document.createTextNode(money(regular/100)),Object.assign(document.createElement('small'),{textContent:' / month'}));
+    showMonthly(regular);
     $('#plan-total').textContent=money(price);
     $('#plan-deposit').textContent=money(price*.4);
     $('#plan-balance').textContent=money(balanceCents/100);
@@ -116,20 +118,7 @@ export function startCollection(motion, enquire) {
     picker.add(new Option(fullName(car),car.id));
     return slide;
   });
-  function goSlide(i) {windowEl.scrollTo({top:slides[Math.max(0,Math.min(cars.length-1,i))].offsetTop,behavior:motion.matches?'instant':'smooth'});}
-  function activeSlide() {
-    const i=Math.min(cars.length-1,Math.max(0,Math.round(windowEl.scrollTop/Math.max(1,windowEl.clientHeight))));
-    if(i===slideIndex)return;
-    slideIndex=i;
-    [...rail.children].forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
-    slides.forEach((s,k)=>s.inert=k!==i);
-  }
-  activeSlide();
-  windowEl.addEventListener('scroll',activeSlide,{passive:true});
-  windowEl.addEventListener('keydown',e=>{
-    const targets={ArrowDown:slideIndex+1,ArrowUp:slideIndex-1,Home:0,End:cars.length-1};
-    if(e.key in targets && targets[e.key]>=0 && targets[e.key]<cars.length){e.preventDefault();goSlide(targets[e.key]);}
-  });
+  const goSlide = startArrivalSlider(windowEl, slides, rail, motion);
   for(const p of plans) {
     const b=button('',()=>{plan=p;renderPlan();}); b.dataset.plan=p.name;
     const title=document.createElement('strong'); title.textContent=p.name+' · '+p.months+' months';

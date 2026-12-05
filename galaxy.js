@@ -53,7 +53,7 @@ function wordPoints(ink, mask, width, height) {
 export function startGalaxy(motion) {
   const mask = document.createElement('canvas').getContext('2d', {willReadFrequently:true});
   if (!mask) return;
-  const headingSelector = '.gallery-name, #guide-title, .guide-stories h3, #details-title, #contact-title, #payment-title, #studio-title';
+  const headingSelector = '.gallery-name, #guide-title, .guide-stories h3, #details-title, #contact-title, #payment-title';
   const titles = [...document.querySelectorAll(headingSelector)];
   const revealed = new WeakSet();
   const visible = new Set();

@@ -1,10 +1,10 @@
 import {createPaymentReels, startArrivalSlider} from './collection-motion.js';
 
 const cars = [
-  {id:'revuelto',make:'Lamborghini',model:'Revuelto',low:670000,high:780000,range:'$670,000 – $780,000+',engine:'6.5-litre V12 hybrid',description:'A naturally aspirated V12 sits behind the cabin. Three electric motors complete the hybrid powertrain.',detail:'Estimated configured builds run from $710,000 to $780,000.',source:'https://www.lamborghini.com/en-en/models/revuelto-models/revuelto'},
-  {id:'f80',make:'Ferrari',model:'F80',low:3735000,high:3900000,range:'$3,735,000 – $3,900,000',engine:'3.0-litre twin-turbo V6 hybrid',description:'A wide, 120-degree V6 leaves room for the turbos between its banks. The asymmetric cockpit gives the driver the central role.',detail:'799-car series · €3.6M in Europe. Estimated secondary-market pricing is $5.5M–$7M.',source:'https://www.ferrari.com/en-EN/auto/f80'},
-  {id:'tourbillon',make:'Bugatti',model:'Tourbillon',low:4100000,high:4500000,range:'$4,100,000 – $4,500,000+',engine:'8.3-litre V16 hybrid',description:'Sixteen cylinders form two long banks behind the seats. Three electric motors support the naturally aspirated engine.',detail:'250-car series · €3.8M net in Europe. Bespoke options can take the estimate above $4.5M.',source:'https://newsroom.bugatti.com/en/press-releases/sound-of-a-new-era-the-bugatti-tourbillons-v16'},
-  {id:'jesko',make:'Koenigsegg',model:'Jesko',low:3000000,high:4000000,range:'$3,000,000 – $4,000,000',engine:'5.0-litre twin-turbo V8',description:'Two turbochargers feed a V8 with a flat-plane crankshaft. The Attack pairs it with a prominent rear wing.',detail:'Attack / Absolut · Estimated collector-market pricing is $4M–$5M+.',source:'https://www.koenigsegg.com/technical-specifications-jesko-attack'},
+  {id:'revuelto',make:'Lamborghini',model:'Revuelto',low:670000,high:780000,range:'$670,000 – $780,000+',detail:'Estimated configured builds run from $710,000 to $780,000.'},
+  {id:'f80',make:'Ferrari',model:'F80',low:3735000,high:3900000,range:'$3,735,000 – $3,900,000',detail:'799-car series · €3.6M in Europe. Estimated secondary-market pricing is $5.5M–$7M.'},
+  {id:'tourbillon',make:'Bugatti',model:'Tourbillon',low:4100000,high:4500000,range:'$4,100,000 – $4,500,000+',detail:'250-car series · €3.8M net in Europe. Bespoke options can take the estimate above $4.5M.'},
+  {id:'jesko',make:'Koenigsegg',model:'Jesko',low:3000000,high:4000000,range:'$3,000,000 – $4,000,000',detail:'Attack / Absolut · Estimated collector-market pricing is $4M–$5M+.'},
 ];
 const plans = [
   {name:'Express',months:3,access:'Immediate access',timing:'Handover after the deposit clears and availability is confirmed.'},
@@ -21,10 +21,9 @@ function button(label, handler) {
   return b;
 }
 export function startCollection(motion, enquire) {
-  const stage = $('#model-stage'), studio=$('#studio'), picker=$('#plan-car'), basis=$('#plan-basis');
-  const windowEl=$('.arrival-window'), rail=$('.arrival-rail'), parts=$('#engine-part');
-  const engineOptions=$('.engine-options'), run=$('#run-engine'), state=$('.studio-state');
-  let current=cars[0], plan=plans[0], mode='exterior', viewer, importPending=false, engineRunning=false;
+  const picker=$('#plan-car'), basis=$('#plan-basis');
+  const track=$('.arrival-track'), rail=$('.arrival-rail');
+  let current=cars[0], plan=plans[0];
   const showMonthly = createPaymentReels($('#monthly-payment'), motion, money);
   function renderPlan() {
     const price=current[basis.value];
@@ -41,60 +40,10 @@ export function startCollection(motion, enquire) {
     $('#plan-rounding').textContent='Final payment '+money(last/100)+' to settle the balance.';
     for(const b of $('.plan-choices').children) b.setAttribute('aria-pressed',String(b.dataset.plan===plan.name));
   }
-  function describe() {
-    const p=viewer?.parts.find(x=>x.id===parts.value);
-    const notes={
-      exterior:current.description, front:'Look along the nose, headlamps, and front air openings.',
-      rear:'Inspect the rear lighting, exhaust outlets, and diffuser.',
-      open:'The doors swing open and the upper bodywork lifts away to reveal the seating, dash, and engine bay.',
-      cockpit:'The camera moves to the driver’s eye line. Drag to look across the dash or toward a side window.',
-      engine:p?.description || current.engine+'. Separate the banks, rotating assembly, and valve gear. Choose an assembly to isolate and turn it.'
-    };
-    $('#studio-note').textContent=notes[mode];
-  }
-  function renderParts() {
-    parts.replaceChildren(new Option('All assemblies','all'));
-    for(const p of viewer?.parts||[]) parts.add(new Option(p.label,p.id));
-  }
-  function setMode(next) {
-    mode=next;
-    engineRunning=false;
-    run.setAttribute('aria-pressed','false'); run.textContent='Run engine motion';
-    engineOptions.hidden=mode!=='engine' || !viewer;
-    if(parts.options.length) parts.value='all';
-    studio.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===mode)));
-    viewer?.setView(mode);
-    if(mode==='engine' && viewer) renderParts();
-    describe();
-  }
-  function selectCar(car,reset=false) {
-    if(car===current && !reset) return;
-    current=car; picker.value=car.id;
-    for(const b of $('.model-tabs').children) b.setAttribute('aria-pressed',String(b.dataset.id===car.id));
-    $('#studio-make').textContent=car.make+' · '+car.engine;
-    $('#studio-model').textContent=car.model;
-    $('#factory-link').href=car.source;
-    stage.style.setProperty('--reference-photo','url(assets/arrivals/'+car.id+'.webp)');
-    viewer?.setCar(car.id);
-    setMode('exterior'); renderPlan();
-  }
-  let loadObserver;
-  async function loadViewer() {
-    if(importPending || viewer) return;
-    importPending=true;
-    try {
-      const {createViewer}=await import('./studio-viewer.js');
-      const requestedView=mode;
-      viewer=createViewer(stage,motion, message=>{state.textContent=message;state.hidden=!message;});
-      selectCar(current,true);
-      if(requestedView!=='exterior')setMode(requestedView);
-      loadObserver.disconnect();
-    } catch(error) {
-      console.error('Studio initialisation',error);
-      viewer=null; stage.classList.add('reference-fallback');
-      state.hidden=false; state.textContent='Interactive rendering is unavailable on this device. Showing the reference photograph.';
-      studio.querySelectorAll('[data-view], [data-camera]').forEach(b=>b.disabled=true);
-    } finally { importPending=false; }
+  function selectCar(car) {
+    current=car;
+    picker.value=car.id;
+    renderPlan();
   }
   const slides=cars.map((car,i)=>{
     const slide=document.createElement('article');
@@ -108,17 +57,16 @@ export function startCollection(motion, enquire) {
     const caption=document.createElement('p'); caption.className='estimate-caption'; caption.textContent='2027 purchase estimate · USD before tax and options';
     const more=document.createElement('p');more.className='arrival-detail';more.textContent=car.detail;
     const links=document.createElement('div');links.className='actions';
-    for(const [label,href] of [['View payment plans','#installments'],['Inspect in 3D','#studio']]) {
-      const link=document.createElement('a');link.className='button';link.href=href;link.textContent=label;
-      link.addEventListener('click',()=>selectCar(car)); links.append(link);
-    }
-    content.append(make,title,price,caption,more,links);slide.append(image,content);windowEl.append(slide);
+    const link=document.createElement('a');
+    link.className='button'; link.href='#installments'; link.textContent='View payment plans';
+    link.addEventListener('click',()=>selectCar(car));
+    links.append(link);
+    content.append(make,title,price,caption,more,links);slide.append(image,content);track.append(slide);
     const tab=button(car.model,()=>goSlide(i)); tab.setAttribute('aria-label','Show '+fullName(car));rail.append(tab);
-    const b=button(car.model,()=>selectCar(car)); b.dataset.id=car.id; b.setAttribute('aria-label',fullName(car)); $('.model-tabs').append(b);
     picker.add(new Option(fullName(car),car.id));
     return slide;
   });
-  const goSlide = startArrivalSlider(windowEl, slides, rail, motion);
+  const goSlide = startArrivalSlider(track, slides, rail);
   for(const p of plans) {
     const b=button('',()=>{plan=p;renderPlan();}); b.dataset.plan=p.name;
     const title=document.createElement('strong'); title.textContent=p.name+' · '+p.months+' months';
@@ -127,14 +75,5 @@ export function startCollection(motion, enquire) {
   picker.addEventListener('change',()=>selectCar(cars.find(c=>c.id===picker.value)));
   basis.addEventListener('change',renderPlan);
   $('#plan-enquire').addEventListener('click',()=>enquire(fullName(current)+' · '+plan.name+' purchase plan, '+plan.months+' months, '+money(current[basis.value])+' estimate'));
-  $('#studio-enquire').addEventListener('click',()=>enquire(fullName(current)));
-  studio.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.view)));
-  studio.querySelectorAll('[data-camera]').forEach(b=>b.addEventListener('click',()=>viewer?.cameraAction(b.dataset.camera)));
-  parts.addEventListener('change',()=>{viewer?.isolate(parts.value);describe();});
-  run.addEventListener('click',()=>{
-    engineRunning=!engineRunning; run.setAttribute('aria-pressed',String(engineRunning));run.textContent=engineRunning?'Pause engine motion':'Run engine motion'; viewer?.run(engineRunning);
-  });
-  selectCar(current,true);
-  loadObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))loadViewer();},{rootMargin:'180px'});
-  loadObserver.observe(stage);
+  selectCar(current);
 }

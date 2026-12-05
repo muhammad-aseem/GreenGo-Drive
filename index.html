@@ -18,7 +18,7 @@
 <header class="header">
   <a class="brand" href="#home" aria-label="GreenGo Drive home"><span class="mark" aria-hidden="true"><i class="arrow"></i></span>GreenGo<span>Drive</span></a>
   <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-  <nav id="site-nav" aria-label="Main navigation"><a href="#home">Home</a><a href="#fleet">The fleet</a><a href="#drive-guide">Budget guide</a><a href="#arrivals">Arrivals</a><a href="#installments">Plans</a><a href="#studio">3D studio</a></nav>
+  <nav id="site-nav" aria-label="Main navigation"><a href="#home">Home</a><a href="#fleet">The fleet</a><a href="#drive-guide">Budget guide</a><a href="#arrivals">Arrivals</a><a href="#installments">Plans</a></nav>
   <a class="header-cta" href="#contact">Book a call <span class="arrow" aria-hidden="true"></span></a>
 </header>
 <main>
@@ -84,7 +84,7 @@
 
 <section class="arrivals" id="arrivals" aria-labelledby="arrival-title">
   <div class="arrival-top"><h2 id="arrival-title">Latest arrivals</h2><span>2027 collection</span></div>
-  <div class="arrival-window" tabindex="0" role="region" aria-label="Four latest arrivals, vertical gallery"></div>
+  <div class="arrival-window" role="region" aria-label="Latest arrival models"><div class="arrival-track"></div></div>
   <div class="arrival-rail" role="group" aria-label="Choose an arrival"></div>
 </section>
 <section class="payment-section" id="installments" aria-labelledby="payment-title">
@@ -103,35 +103,10 @@
           <dl class="payment-ledger"><div><dt>Vehicle estimate</dt><dd id="plan-total"></dd></div><div><dt>Due upfront · 40%</dt><dd id="plan-deposit"></dd></div><div><dt>Paid in installments · 60%</dt><dd id="plan-balance"></dd></div></dl>
           <p id="plan-timing"></p><p id="plan-rounding" hidden></p>
         </div>
-        <div class="actions"><a class="button primary" id="plan-enquire" href="#contact">Ask about this plan</a><a class="button glass" href="#studio">Explore in 3D</a></div>
+        <div class="actions"><a class="button primary" id="plan-enquire" href="#contact">Ask about this plan</a></div>
       </div>
     </div>
     <p class="fine-print">Illustrative purchase schedules in USD. Figures exclude taxes, options, interest, and fees. Vehicle availability and handover require confirmation.</p>
-  </div>
-</section>
-<section class="studio" id="studio" aria-labelledby="studio-title">
-  <div class="wrap">
-    <div class="section-intro"><div><p class="overline">3D studio</p><h2 id="studio-title">Under the <em>skin.</em></h2></div><p>Choose a car, open its bodywork, or take the engine apart. Drag the model to see the other side.</p></div>
-    <div class="model-tabs" role="group" aria-label="Studio model"></div>
-    <div class="studio-bench">
-      <div class="studio-display">
-        <div id="model-stage" tabindex="0" role="region" aria-label="Interactive 3D model. Drag or use arrow keys to rotate. Use plus or minus to zoom."></div>
-        <div class="view-tools" role="group" aria-label="Camera controls"><button type="button" data-camera="out" aria-label="Zoom out">−</button><button type="button" data-camera="in" aria-label="Zoom in">+</button><button type="button" data-camera="reset">Reset view</button></div>
-        <p class="studio-state" role="status">Preparing the studio…</p>
-      </div>
-      <aside class="studio-console">
-        <p class="overline" id="studio-make"></p><h3 id="studio-model"></h3>
-        <div class="view-options" role="group" aria-label="Inspection view">
-          <button type="button" data-view="exterior">Exterior</button><button type="button" data-view="front">Front</button><button type="button" data-view="rear">Rear</button>
-          <button type="button" data-view="open">Open bodywork</button><button type="button" data-view="cockpit">Driver’s seat</button><button type="button" data-view="engine">Exploded engine</button>
-        </div>
-        <div class="engine-options" hidden><label for="engine-part">Inspect an assembly</label><select id="engine-part"></select><button type="button" id="run-engine" aria-pressed="false">Run engine motion</button></div>
-        <p id="studio-note" aria-live="polite"></p>
-        <a id="factory-link" target="_blank" rel="noreferrer">Manufacturer specifications</a>
-        <a class="button primary" id="studio-enquire" href="#contact">Book a call about this car</a>
-      </aside>
-    </div>
-    <p class="fine-print">Independent 3D studies of the exterior, cockpit, and principal engine assemblies. Shapes and mechanisms are illustrative. The Jesko study shows the Attack body.</p>
   </div>
 </section>
 <section class="rental-details" id="rental-details" aria-labelledby="details-title">
@@ -156,7 +131,7 @@
 <section class="contact" id="contact" aria-labelledby="contact-title">
   <div class="wrap contact-grid">
     <div class="contact-copy">
-      <div class="phone-scene" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="phone"><span class="phone-edge"></span><div class="phone-face"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16.5v3a2 2 0 0 1-2.2 2A18 18 0 0 1 3 5.2 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.7l.6 3a2 2 0 0 1-.6 2.1l-1.3 1.3a14 14 0 0 0 4.2 4.2l1.3-1.3a2 2 0 0 1 2.1-.6l3 .6a2 2 0 0 1 1.7 2.5Z"/></svg></div></div></div>
+      <div class="phone-scene" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16.5v3a2 2 0 0 1-2.2 2A18 18 0 0 1 3 5.2 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.7l.6 3a2 2 0 0 1-.6 2.1l-1.3 1.3a14 14 0 0 0 4.2 4.2l1.3-1.3a2 2 0 0 1 2.1-.6l3 .6a2 2 0 0 1 1.7 2.5Z"/></svg></div></div>
       <p class="eyebrow"><i></i> LET’S TALK</p>
       <h2 id="contact-title">Ready when <em>you are.</em></h2>
       <p>Tell us which car caught your eye. Ask about dates, pricing, pickup, or anything else you’d like to know before booking.</p>

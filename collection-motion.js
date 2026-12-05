@@ -1,85 +1,25 @@
-// Let touch and wheel scrolling keep their native snap points. Model buttons
-// temporarily release the snap so a longer trip moves through the intervening cars.
-export function startArrivalSlider(viewport, slides, rail, motion) {
+// Model controls move the strip inside a clipped frame. Page scrolling stays native.
+export function startArrivalSlider(track, slides, rail) {
   const buttons = [...rail.children];
-  let visible = -1;
   let selected = -1;
-  let destination = null;
-  let frame = 0;
-
-  function sync() {
-    const index = Math.max(0, Math.min(slides.length - 1,
-      Math.round(viewport.scrollTop / Math.max(1, viewport.clientHeight))));
-    if (index !== visible) {
-      visible = index;
-      slides.forEach((slide, i) => { slide.inert = i !== visible; });
-    }
-    const nextSelected = destination ?? visible;
-    if (selected !== nextSelected) {
-      selected = nextSelected;
-      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === selected)));
-    }
-  }
-  function release() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    destination = null;
-    viewport.classList.remove('is-seeking');
-    sync();
-  }
-  function finish() {
-    if (destination === null) return;
-    viewport.scrollTop = slides[destination].offsetTop;
-    release();
-  }
-  function go(index) {
-    index = Math.max(0, Math.min(index, slides.length - 1));
-    if (index === destination) return;
-    cancelAnimationFrame(frame);
-    destination = index;
-    viewport.classList.add('is-seeking');
-    const from = viewport.scrollTop;
-    const distance = slides[index].offsetTop - from;
+  function select(index) {
+    if (index === selected || index < 0 || index >= slides.length) return;
+    selected = index;
     slides[index].querySelector('img').loading = 'eager';
-    sync();
-    if (Math.abs(distance) < 1 || motion.matches) { finish(); return; }
-
-    const screens = Math.abs(distance) / Math.max(1, viewport.clientHeight);
-    const duration = Math.min(1120, 570 + screens * 135);
-    const start = performance.now();
-    function step(time) {
-      const t = Math.min(1, Math.max(0, (time - start) / duration));
-      if (t === 1) { finish(); return; }
-      const ease = (1 - Math.cos(t * Math.PI)) / 2;
-      viewport.scrollTop = from + distance * ease;
-      frame = requestAnimationFrame(step);
-    }
-    frame = requestAnimationFrame(step);
+    track.style.transform = 'translateY(' + (-100 * index) + '%)';
+    slides.forEach((slide, i) => { slide.inert = i !== index; });
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
   }
-  function keydown(event) {
-    const current = destination ?? visible;
-    const targets = {ArrowDown:current + 1, ArrowUp:current - 1, Home:0, End:slides.length - 1};
+  rail.addEventListener('keydown', event => {
+    const targets = {ArrowDown:selected + 1, ArrowUp:selected - 1, Home:0, End:slides.length - 1};
     const next = targets[event.key];
     if (!Number.isInteger(next) || next < 0 || next >= slides.length) return;
     event.preventDefault();
-    if (rail.contains(event.target)) buttons[next].focus({preventScroll:true});
-    go(next);
-  }
-  for (const type of ['wheel','pointerdown']) {
-    viewport.addEventListener(type, () => { if (destination !== null) release(); }, {passive:true});
-  }
-  viewport.addEventListener('scroll', sync, {passive:true});
-  viewport.addEventListener('keydown', keydown);
-  rail.addEventListener('keydown', keydown);
-  motion.addEventListener('change', () => { if (motion.matches) finish(); });
-  let height = viewport.clientHeight;
-  new ResizeObserver(() => {
-    if (height === viewport.clientHeight) return;
-    height = viewport.clientHeight;
-    if (destination !== null) finish(); else sync();
-  }).observe(viewport);
-  sync();
-  return go;
+    buttons[next].focus({preventScroll:true});
+    select(next);
+  });
+  select(0);
+  return select;
 }
 
 // A track has one row per digit. Only transforms animate, while assistive

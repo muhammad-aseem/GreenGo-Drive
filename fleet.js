@@ -11,6 +11,9 @@ export function startFleet(fleet, motion, onEnquire) {
   const playback = gallery.querySelector('.playback');
   const money = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
   const count = fleet.length;
+  const section=gallery.closest('section');
+  const header=document.querySelector('.header');
+  let scrollSlot=-1, tick=0;
   let current = 0;
   let paused = false;
   let visible = false;
@@ -63,6 +66,7 @@ export function startFleet(fleet, motion, onEnquire) {
   function render() {
     const car = fleet[current];
     name.textContent = car.name;
+    name.dispatchEvent(new Event('car-title-change',{bubbles:true}));
     category.textContent = car.category;
     price.hidden = !Number.isFinite(car.suggestedPriceUSD);
     if (!price.hidden) price.textContent = 'Suggested vehicle price · $' + money.format(car.suggestedPriceUSD) + ' USD';
@@ -122,9 +126,34 @@ export function startFleet(fleet, motion, onEnquire) {
   motion.addEventListener('change', schedule);
   document.addEventListener('visibilitychange', schedule);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }, { threshold: 0.35 }).observe(gallery);
+  function syncScroll() {
+    tick=0;
+    if(!section.classList.contains('scroll-fleet'))return;
+    const travel=section.offsetHeight-gallery.offsetHeight;
+    const distance=header.offsetHeight-section.getBoundingClientRect().top;
+    if(distance < -1 || distance > travel+1){scrollSlot=-1;return;}
+    const slot=Math.max(0,Math.min(count-1,Math.round(distance/Math.max(1,travel)*(count-1))));
+    if(slot!==scrollSlot){scrollSlot=slot;move(slot);}
+  }
+  function requestSync(){if(!tick)tick=requestAnimationFrame(syncScroll);}
+  function pin(){
+    section.classList.toggle('scroll-fleet',!motion.matches && count>1 && innerHeight-header.offsetHeight>=320);
+    section.style.setProperty('--fleet-travel',Math.min(520,Math.max(180,innerHeight*.38))*(count-1)+'px');
+    requestSync();
+  }
+  window.addEventListener('scroll',()=>{if(visible || scrollSlot>=0)requestSync();},{passive:true});
+  new IntersectionObserver(([e])=>{if(e.isIntersecting)requestSync();}).observe(gallery);
+  window.addEventListener('resize',pin);
+  motion.addEventListener('change',pin);
+  pin();
   render();
   return car => {
     const index = fleet.indexOf(car);
-    if (index >= 0) move(index);
+    if(index<0)return;
+    const travel=section.offsetHeight-gallery.offsetHeight;
+    const target=scrollY+section.getBoundingClientRect().top-header.offsetHeight+travel*index/Math.max(1,count-1);
+    history.replaceState(null,'','#fleet');
+    window.scrollTo({top:target,behavior:'instant'});
+    gallery.focus({preventScroll:true});scrollSlot=index;move(index);
   };
 }

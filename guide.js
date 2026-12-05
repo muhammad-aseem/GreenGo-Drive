@@ -1,9 +1,10 @@
 // Each edit refers to an inventory ID, so a reordered fleet still opens the
 // correct car. Removing a vehicle also removes its entry from the guide.
 const drives = [
-  { id:1, title:'City mornings', text:'A coffee stop, a tight parking space, a few streets you know by heart. Start with the Economy Hatchback for a day around town.' },
-  { id:7, title:'The long way home', text:'Choose the coast road or follow the hills. The open-top Convertible Roadster is the pick for a drive that’s part of the plan.' },
-  { id:3, title:'A weekend away', text:'Put the Compact Crossover SUV on your shortlist for an overnight trip. Tell us how many people and bags are coming along.' },
+  { id:1, title:'City mornings', budget:'Under $25,000', text:'At $22,000, the Economy Hatchback is the lowest-valued car in this fleet. Its small footprint suits tight city streets and parking spaces.' },
+  { id:3, title:'A weekend away', budget:'Under $40,000', text:'The $35,000 Compact Crossover SUV adds space for an overnight trip while keeping the suggested value below the larger luxury SUV.' },
+  { id:7, title:'The long way home', budget:'Under $75,000', text:'At $74,000, the Convertible Roadster puts an open roof and a two-seat layout within this budget. It suits a scenic drive for two.' },
+  { id:10, title:'The supercar occasion', budget:'Under $300,000', text:'At $285,000, the Exotic Supercar is the fleet’s supercar pick at this budget. Its low, sculpted body gives a special-occasion drive a different character from the sports coupe.' },
 ];
 
 export function startGuide(fleet, showCar, motion) {
@@ -26,14 +27,20 @@ export function startGuide(fleet, showCar, motion) {
     mobilePhoto.className = 'guide-inline-photo';
     const title = document.createElement('h3');
     title.textContent = drive.title;
+    const budget = document.createElement('p');
+    budget.className = 'guide-budget';
+    budget.textContent = drive.budget + ' USD';
     const copy = document.createElement('p');
     copy.textContent = drive.text;
     const link = document.createElement('a');
     link.className = 'button guide-link';
     link.href = '#fleet';
     link.textContent = 'View ' + car.name;
-    link.addEventListener('click', () => showCar(car));
-    article.append(mobilePhoto, title, copy, link);
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      showCar(car);
+    });
+    article.append(mobilePhoto, budget, title, copy, link);
     stories.append(article);
     entries.push({ article, image, car });
   }

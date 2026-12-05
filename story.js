@@ -109,6 +109,8 @@ export function startStory() {
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let active = false;
+  let onscreen = true;
+  let paintedHold = -1;
   let groups;
   let compact;
   let frame = 0;
@@ -133,7 +135,7 @@ export function startStory() {
 
   function draw(now) {
     frame = 0;
-    if (!active || document.hidden) return;
+    if (!active || !onscreen || document.hidden) return;
     if (measureScroll) {
       const travel = hero.offsetHeight - stage.offsetHeight;
       progress = clamp((header.offsetHeight - hero.getBoundingClientRect().top) / Math.max(1, travel));
@@ -144,6 +146,9 @@ export function startStory() {
     const from = Math.max(0, next - 1);
     const { enter, hold } = chaptersTimeline[next];
     const mix = ease((progress - enter) / (hold - enter));
+    const holdKey = progress === 0 ? -2 : mix === 1 ? next : -1;
+    if (holdKey !== -1 && holdKey === paintedHold) return;
+    paintedHold = holdKey;
     const chapterIndex = mix < 0.5 ? from : next;
     if (chapterIndex !== current) {
       current = chapterIndex;
@@ -172,7 +177,7 @@ export function startStory() {
     const spanY = Math.min(height * (compact ? 0.16 : 0.27), spanX * 0.67);
     ctx.globalAlpha = ease(progress / 0.024) * (1 - cloud * 0.25);
     groups.forEach((particles, color) => {
-      ctx.beginPath();
+      ctx.fillStyle = palette[color];
       for (const p of particles) {
         const a = p.targets[from];
         const b = p.targets[next];
@@ -185,18 +190,16 @@ export function startStory() {
         const x = letterX + (cloudX - letterX) * cloud;
         const y = letterY + (cloudY - letterY) * cloud;
         const size = Math.max(0.57, p.radius * scale) * (1 + cloud * p.depth * 0.35);
-        ctx.moveTo(x + size, y);
-        ctx.arc(x, y, size, 0, turn);
+        ctx.fillRect(x-size*.8, y-size*.8, size*1.6, size*1.6);
       }
-      ctx.fillStyle = palette[color];
-      ctx.fill();
+
     });
     if (cloud > 0.025) frame = requestAnimationFrame(draw);
   }
 
   function requestDraw() {
     measureScroll = true;
-    if (active && !document.hidden && !frame) frame = requestAnimationFrame(draw);
+    if (active && onscreen && !document.hidden && !frame) frame = requestAnimationFrame(draw);
   }
 
   function configure() {
@@ -206,6 +209,7 @@ export function startStory() {
     cancelAnimationFrame(frame);
     frame = 0;
     current = -1;
+    paintedHold = -1;
     if (!active) {
       chapters.forEach(chapter => chapter.removeAttribute('aria-hidden'));
       return;
@@ -225,13 +229,17 @@ export function startStory() {
         sampleChapter(mask, chapter.querySelector('h2').textContent, symbols[index], small ? 5 : 4));
       groups = makeParticles(shapes);
     }
-    const density = Math.min(window.devicePixelRatio || 1, 2);
+    const density = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(width * density);
     canvas.height = Math.round(height * density);
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     requestDraw();
   }
 
+  new IntersectionObserver(([entry]) => {
+    onscreen = entry.isIntersecting;
+    if (onscreen) requestDraw();
+  }).observe(stage);
   window.addEventListener('scroll', requestDraw, { passive: true });
   document.addEventListener('visibilitychange', requestDraw);
   window.addEventListener('resize', configure);

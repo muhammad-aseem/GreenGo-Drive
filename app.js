@@ -3,6 +3,7 @@ import { startGuide } from './guide.js';
 import { startGalaxy } from './galaxy.js';
 import { startFleet } from './fleet.js';
 import { startStory } from './story.js';
+import { startCollection } from './collection.js';
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const choice = document.querySelector('#car-choice');
@@ -13,12 +14,14 @@ const contactConfigured = /^[1-9][0-9]{6,14}$/.test(whatsappNumber);
 let selectedCar = '';
 
 startStory();
-const showCar = startFleet(fleet, reducedMotion, car => {
-  selectedCar = car.name;
-  choice.textContent = `Enquiring about the ${car.name}`;
+function enquire(subject) {
+  selectedCar = subject;
+  choice.textContent = 'Enquiring about the ' + subject;
   choice.hidden = false;
-});
+}
+const showCar = startFleet(fleet, reducedMotion, car => enquire(car.name));
 startGuide(fleet, showCar, reducedMotion);
+startCollection(reducedMotion,enquire);
 startGalaxy(reducedMotion);
 if (!contactConfigured) status.textContent = 'Online callback requests and WhatsApp chat are currently unavailable.';
 
@@ -55,21 +58,15 @@ document.querySelector('#whatsapp').addEventListener('click', () => {
   openChat(`Hi GreenGo Drive! I’d like to ask about ${selectedCar ? `the ${selectedCar}` : 'a car rental'}.`);
 });
 
-const sections = [...document.querySelectorAll('main section')];
-let frame = 0;
-function updateScroll() {
-  if (frame) return;
-  frame = requestAnimationFrame(() => {
-    const viewport = window.innerHeight;
-    const drifts = sections.map(section => {
-      const { top, height } = section.getBoundingClientRect();
-      return Math.max(-1, Math.min(1, (viewport / 2 - top - height / 2) / viewport));
-    });
-    sections.forEach((section, index) => section.style.setProperty('--drift', reducedMotion.matches ? 0 : drifts[index]));
-    frame = 0;
-  });
+const header=document.querySelector('.header');
+const nav=header.querySelector('nav');
+const toggle=header.querySelector('.nav-toggle');
+function menu(open) {
+  toggle.setAttribute('aria-expanded',String(open));
+  nav.classList.toggle('open',open);
 }
-window.addEventListener('scroll', updateScroll, { passive: true });
-window.addEventListener('resize', updateScroll);
-reducedMotion.addEventListener('change', updateScroll);
-updateScroll();
+toggle.addEventListener('click',()=>menu(toggle.getAttribute('aria-expanded')!=='true'));
+header.addEventListener('click',e=>{if(e.target.closest('a'))menu(false);});
+header.addEventListener('keydown',e=>{if(e.key==='Escape' && nav.classList.contains('open')){menu(false);toggle.focus();}});
+document.addEventListener('pointerdown',e=>{if(!header.contains(e.target))menu(false);});
+new ResizeObserver(()=>document.documentElement.style.setProperty('--site-header',header.offsetHeight+'px')).observe(header);

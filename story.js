@@ -1,3 +1,5 @@
+import { createPointLayer } from './particle-layer.js';
+
 // Coordinates in the chapter masks are independent of the device's pixel density.
 const maskWidth = 720;
 const maskHeight = 164;
@@ -88,7 +90,9 @@ function makeParticles(shapes) {
     const tone = radius < 0.57 ? 3 + index % 2 : index % 3;
     groups[tone].push(particle);
   }
-  return groups;
+  return groups.map(particles => Float32Array.from(particles.flatMap(p => [
+    p.ringX,p.ringY,p.depth,p.radius,...p.targets.flatMap(point => [point.x,point.y])
+  ])));
 }
 
 export function startStory() {
@@ -100,12 +104,12 @@ export function startStory() {
   const opening = headline.querySelector('.opening-title');
   const chapters = [...hero.querySelectorAll('article')];
   const nav = hero.querySelector('.chapter-nav');
-  const ctx = canvas.getContext('2d');
+  let layer;
   const maskCanvas = document.createElement('canvas');
   maskCanvas.width = maskWidth;
   maskCanvas.height = maskHeight;
   const mask = maskCanvas.getContext('2d', { willReadFrequently: true });
-  if (!ctx || !mask) return;
+  if (!mask) return;
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let active = false;
@@ -117,7 +121,7 @@ export function startStory() {
   let current = -1;
   let progress = 0;
   let measureScroll = true;
-  let width, height, left, top, scale, centerY;
+  let startY=0, travel=1, openingAlpha=-1, layoutKey='';
 
   const controls = chapters.map((chapter, index) => {
     const button = document.createElement('button');
@@ -137,8 +141,7 @@ export function startStory() {
     frame = 0;
     if (!active || !onscreen || document.hidden) return;
     if (measureScroll) {
-      const travel = hero.offsetHeight - stage.offsetHeight;
-      progress = clamp((header.offsetHeight - hero.getBoundingClientRect().top) / Math.max(1, travel));
+      progress = clamp((window.scrollY-startY)/travel);
       measureScroll = false;
     }
 
@@ -159,10 +162,11 @@ export function startStory() {
     }
 
     const openingOpacity = 1 - ease(progress / 0.04);
-    opening.style.opacity = String(openingOpacity);
-    opening.setAttribute('aria-hidden', String(openingOpacity === 0));
-    ctx.clearRect(0, 0, width, height);
-    if (progress === 0) return;
+    if(openingAlpha!==openingOpacity){
+      opening.style.opacity=String(openingOpacity);
+      opening.setAttribute('aria-hidden',String(openingOpacity===0));
+      openingAlpha=openingOpacity;
+    }
 
     // At the midpoint the points occupy a tilted, three-arm spiral. Both the twist
     // and the blend depend only on scroll position, including on the way back.
@@ -170,30 +174,8 @@ export function startStory() {
     // A loose ribbon keeps drifting if the visitor pauses mid-transition.
     // The formed letters stay still for the full reading interval.
     const rotation = progress * turn * 1.7 - 0.45 + 0.22 * Math.sin(now / 3100) * cloud;
-    const cos = Math.cos(rotation);
-    const sin = Math.sin(rotation);
-    const centerX = width * (compact ? 0.5 : 0.55);
-    const spanX = width * (compact ? 0.57 : 0.47);
-    const spanY = Math.min(height * (compact ? 0.16 : 0.27), spanX * 0.67);
-    ctx.globalAlpha = ease(progress / 0.024) * (1 - cloud * 0.25);
-    groups.forEach((particles, color) => {
-      ctx.fillStyle = palette[color];
-      for (const p of particles) {
-        const a = p.targets[from];
-        const b = p.targets[next];
-        const letterX = left + (a.x + (b.x - a.x) * mix) * scale;
-        const letterY = top + (a.y + (b.y - a.y) * mix) * scale;
-        const rx = p.ringX * cos - p.ringY * sin;
-        const ry = p.ringX * sin + p.ringY * cos;
-        const cloudX = centerX + (rx + 0.16 * p.depth) * spanX;
-        const cloudY = centerY + (ry * 0.55 + p.depth * 0.95 - rx * 0.19) * spanY;
-        const x = letterX + (cloudX - letterX) * cloud;
-        const y = letterY + (cloudY - letterY) * cloud;
-        const size = Math.max(0.57, p.radius * scale) * (1 + cloud * p.depth * 0.35);
-        ctx.fillRect(x-size*.8, y-size*.8, size*1.6, size*1.6);
-      }
-
-    });
+    layer.paint({from,next,mix,cloud,cos:Math.cos(rotation),sin:Math.sin(rotation),
+      alpha:ease(progress/.024)*(1-cloud*.25)});
     if (cloud > 0.025) frame = requestAnimationFrame(draw);
   }
 
@@ -205,23 +187,23 @@ export function startStory() {
   function configure() {
     hero.style.setProperty('--header-size', header.offsetHeight + 'px');
     active = !motion.matches && window.innerHeight - header.offsetHeight >= 420;
+    if(active){layer ??= createPointLayer(canvas);active=layer.usable;}
     hero.classList.toggle('story-active', active);
-    cancelAnimationFrame(frame);
-    frame = 0;
-    current = -1;
-    paintedHold = -1;
     if (!active) {
+      cancelAnimationFrame(frame);frame=0;layoutKey='';current=-1;paintedHold=-1;
       chapters.forEach(chapter => chapter.removeAttribute('aria-hidden'));
       return;
     }
     const stageBox = stage.getBoundingClientRect();
     const box = headline.getBoundingClientRect();
-    width = stageBox.width;
-    height = stageBox.height;
-    left = box.left - stageBox.left;
-    top = box.top - stageBox.top;
-    scale = box.width / maskWidth;
-    centerY = top + box.height / 2;
+    startY=window.scrollY+hero.getBoundingClientRect().top-header.offsetHeight;
+    travel=Math.max(1,hero.offsetHeight-stage.offsetHeight);
+    const width=stageBox.width, height=stageBox.height;
+    const left=box.left-stageBox.left, top=box.top-stageBox.top;
+    const scale=box.width/maskWidth, centerY=top+box.height/2;
+    const key=[width,height,left,top,box.width,box.height,devicePixelRatio].map(Math.round).join('/');
+    if(key===layoutKey){requestDraw();return;}
+    layoutKey=key;paintedHold=-1;
     const small = width <= 620;
     if (compact !== small) {
       compact = small;
@@ -229,10 +211,14 @@ export function startStory() {
         sampleChapter(mask, chapter.querySelector('h2').textContent, symbols[index], small ? 5 : 4));
       groups = makeParticles(shapes);
     }
-    const density = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(width * density);
-    canvas.height = Math.round(height * density);
-    ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    const spanX=width*(small?.57:.47);
+    const spanY=Math.min(height*(small?.16:.27),spanX*.67);
+    // Clear only the band that can contain text or a particle orbit.
+    const offset=Math.max(0,Math.floor(Math.min(top,centerY-spanY*1.25))-5);
+    const bottom=Math.min(height,Math.ceil(Math.max(top+box.height,centerY+spanY*1.25))+5);
+    layer.configure({width,height:Math.max(1,bottom-offset),offset,left,top:top-offset,scale,
+      centerX:width*(small?.5:.55),centerY:centerY-offset,spanX,spanY,
+      density:Math.min(window.devicePixelRatio||1,1.5)},groups);
     requestDraw();
   }
 

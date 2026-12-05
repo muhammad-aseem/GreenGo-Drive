@@ -58,7 +58,7 @@ export function startGalaxy(motion) {
   const revealed = new WeakSet();
   const visible = new Set();
   const active = new Map();
-  const zones = [...document.querySelectorAll('.story-stage,.carousel,.drive-guide,.rental-details,.contact,.payment-section')];
+  const zones = [...document.querySelectorAll('.carousel,.drive-guide,.rental-details,.contact,.payment-section')];
   let texture = '';
   let frame = 0;
   function finish(el) {
